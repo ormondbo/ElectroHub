@@ -56,8 +56,14 @@ func (api *API) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
 	api.mux.ServeHTTP(writer, request)
 }
 
+func HealthCheck(writer http.ResponseWriter, request *http.Request) {
+	writer.WriteHeader(http.StatusOK)
+}
+
 // Поправить
 func (api *API) routes() {
+	api.mux.HandleFunc("GET /health/", HealthCheck)
+
 	api.mux.Handle("GET /swagger/", swagger.ServeSwaggerUI())
 	api.mux.HandleFunc("POST /swagger/doc.json", swagger.ServeSwaggerSpec)
 
