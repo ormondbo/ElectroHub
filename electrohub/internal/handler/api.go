@@ -67,11 +67,13 @@ func (api *API) routes() {
 	api.mux.Handle("GET /swagger/", swagger.ServeSwaggerUI())
 	api.mux.HandleFunc("POST /swagger/doc.json", swagger.ServeSwaggerSpec)
 
-	api.mux.HandleFunc("POST /register", api.register)
-	api.mux.HandleFunc("POST /auth", api.authenticate)
-	api.mux.HandleFunc("POST /reset", api.resetPassword)
-	api.mux.Handle("PUT /auth/change-password", api.authMiddleware(http.HandlerFunc(api.changePassword)))
 	api.mux.Handle("/api/v1/", api.authMiddleware(api.protectedMux))
+	api.mux.Handle("PUT /auth/change-password", api.authMiddleware(api.protectedMux))
+
+	api.mux.HandleFunc("POST /auth/register", api.register)
+	api.mux.HandleFunc("POST /auth/authenticate", api.authenticate)
+	api.mux.HandleFunc("POST /auth/reset-password", api.resetPassword)
+	api.protectedMux.HandleFunc("PUT /auth/change-password", api.changePassword)
 
 	api.protectedMux.HandleFunc("POST /api/v1/clients", api.createClient)
 	api.protectedMux.HandleFunc("DELETE /api/v1/clients/{id}", api.deleteClient)
