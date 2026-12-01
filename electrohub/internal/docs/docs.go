@@ -292,6 +292,20 @@ const docTemplate = `{
                 }
             }
         },
+        "/api/v1/health/": {
+            "get": {
+                "description": "Returns HTTP 200 when the API process is responding.",
+                "tags": [
+                    "Health"
+                ],
+                "summary": "Check API health",
+                "responses": {
+                    "200": {
+                        "description": "API is responding"
+                    }
+                }
+            }
+        },
         "/api/v1/images": {
             "post": {
                 "security": [
@@ -1522,20 +1536,6 @@ const docTemplate = `{
                         "schema": {
                             "$ref": "#/definitions/handler.errorResponse"
                         }
-                    }
-                }
-            }
-        },
-        "/health/": {
-            "get": {
-                "description": "Returns HTTP 200 when the API process is responding.",
-                "tags": [
-                    "Health"
-                ],
-                "summary": "Check API health",
-                "responses": {
-                    "200": {
-                        "description": "API is responding"
                     }
                 }
             }

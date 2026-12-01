@@ -516,6 +516,15 @@ paths:
       summary: Change a client's address
       tags:
       - Clients
+  /api/v1/health/:
+    get:
+      description: Returns HTTP 200 when the API process is responding.
+      responses:
+        "200":
+          description: API is responding
+      summary: Check API health
+      tags:
+      - Health
   /api/v1/images:
     post:
       consumes:
@@ -1326,15 +1335,6 @@ paths:
       summary: Reset a user's password
       tags:
       - Authentication
-  /health/:
-    get:
-      description: Returns HTTP 200 when the API process is responding.
-      responses:
-        "200":
-          description: API is responding
-      summary: Check API health
-      tags:
-      - Health
 securityDefinitions:
   BearerAuth:
     description: Send the JWT access token with the Bearer authorization scheme.
