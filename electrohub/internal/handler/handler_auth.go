@@ -18,7 +18,7 @@ import (
 // @Failure 400 {object} map[string]string
 // @Failure 409 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /register [post]
+// @Router /auth/register [post]
 func (api *API) register(writer http.ResponseWriter, request *http.Request) {
 	var body registerRequest
 
@@ -49,7 +49,7 @@ func (api *API) register(writer http.ResponseWriter, request *http.Request) {
 // @Failure 400 {object} map[string]string
 // @Failure 401 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /auth [post]
+// @Router /auth/authenticate [post]
 func (api *API) authenticate(writer http.ResponseWriter, request *http.Request) {
 	var body authRequest
 	if err := decodeJSON(writer, request, &body); err != nil {
@@ -76,7 +76,7 @@ func (api *API) authenticate(writer http.ResponseWriter, request *http.Request) 
 // @Failure 400 {object} map[string]string
 // @Failure 404 {object} map[string]string
 // @Failure 500 {object} map[string]string
-// @Router /reset [post]
+// @Router /auth/reset-password [post]
 func (api *API) resetPassword(writer http.ResponseWriter, request *http.Request) {
 	var body resetRequest
 	if err := decodeJSON(writer, request, &body); err != nil {
