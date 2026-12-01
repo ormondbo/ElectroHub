@@ -24,7 +24,7 @@ func (repo *supplierRepo) Create(ctx context.Context, ds domain.Supplier) (uuid.
 	dbs.id = uuid.New()
 
 	_, err := repo.db.Exec(ctx,
-		`INSERT INTO suppliedbs
+		`INSERT INTO suppliers
 			VALUES ($1, $2, $3, $4)`,
 		dbs.id, dbs.name, dbs.address_id, dbs.phone_number,
 	)
@@ -40,7 +40,7 @@ func (repo *supplierRepo) Update(ctx context.Context, ds domain.Supplier) error 
 	dbs := toDBSupplier(ds)
 
 	tag, err := repo.db.Exec(ctx,
-		`UPDATE suppliedbs
+		`UPDATE suppliers
 			SET name = $1, address_id = $2, phone_number = $3
 				WHERE id = $4`,
 		dbs.name, dbs.address_id, dbs.phone_number, dbs.id,
@@ -59,7 +59,7 @@ func (repo *supplierRepo) GetByID(ctx context.Context, id uuid.UUID) (domain.Sup
 
 	err := repo.db.QueryRow(ctx,
 		`SELECT s.id, s.name, s.address_id, s.phone_number, a.id, a.country, a.city, a.street
-			FROM suppliedbs s
+			FROM suppliers s
 			JOIN addresses a
 				ON s.address_id = a.id
 			WHERE s.id = $1`, id,
@@ -82,7 +82,7 @@ func (repo *supplierRepo) GetAll(ctx context.Context) ([]domain.Supplier, error)
 	rows, err := repo.db.Query(ctx,
 		`SELECT
 			s.id, s.name, s.address_id, s.phone_number, a.id, a.country, a.city, a.street
-				FROM suppliedbs s
+				FROM suppliers s
 				JOIN addresses a
 					ON s.address_id = a.id
 			ORDER BY s.id`,
@@ -123,7 +123,7 @@ func (repo *supplierRepo) GetAll(ctx context.Context) ([]domain.Supplier, error)
 func (repo *supplierRepo) Delete(ctx context.Context, id uuid.UUID) error {
 	tag, err := repo.db.Exec(ctx,
 		`DELETE
-		FROM suppliedbs
+		FROM suppliers
 			WHERE id = $1`,
 		id,
 	)

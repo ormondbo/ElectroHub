@@ -13,9 +13,11 @@ import (
 // @Produce json
 // @Param supplier body createSupplierRequest true "Supplier data"
 // @Success 201 {object} getSupplierResponse
-// @Failure 400 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 409 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/suppliers [post]
 func (api *API) createSupplier(writer http.ResponseWriter, request *http.Request) {
 	var req createSupplierRequest
@@ -40,12 +42,14 @@ func (api *API) createSupplier(writer http.ResponseWriter, request *http.Request
 // @Tags Suppliers
 // @Security BearerAuth
 // @Accept json
-// @Param id path string true "Supplier UUID"
+// @Param id path string true "Supplier UUID" Format(uuid) example(f8c93d19-130e-46d3-86dd-7f84880ed83d)
 // @Param address body updateSupplieraddressRequest true "New address"
 // @Success 204 "Updated"
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/suppliers/{id}/address [put]
 func (api *API) updateSupplierAddress(writer http.ResponseWriter, request *http.Request) {
 	supplierID, err := uuid.Parse(request.PathValue("id"))
@@ -76,12 +80,14 @@ func (api *API) updateSupplierAddress(writer http.ResponseWriter, request *http.
 // @Description Deletes the supplier identified by its UUID.
 // @Tags Suppliers
 // @Security BearerAuth
-// @Param id path string true "Supplier UUID"
+// @Param id path string true "Supplier UUID" Format(uuid) example(f8c93d19-130e-46d3-86dd-7f84880ed83d)
 // @Success 204 "Deleted"
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 409 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/suppliers/{id} [delete]
 func (api *API) deleteSupplier(writer http.ResponseWriter, request *http.Request) {
 	supplierID, err := uuid.Parse(request.PathValue("id"))
@@ -101,8 +107,10 @@ func (api *API) deleteSupplier(writer http.ResponseWriter, request *http.Request
 // @Tags Suppliers
 // @Security BearerAuth
 // @Produce json
-// @Success 200 {object} getSupplierResponse
-// @Failure 500 {object} map[string]string
+// @Success 200 {object} getSuppliersResponse
+// @Failure 401 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/suppliers [get]
 func (api *API) getSuppliers(writer http.ResponseWriter, request *http.Request) {
 	suppliers, err := api.supplier.GetSuppliers(request.Context())
@@ -118,11 +126,13 @@ func (api *API) getSuppliers(writer http.ResponseWriter, request *http.Request) 
 // @Tags Suppliers
 // @Security BearerAuth
 // @Produce json
-// @Param id path string true "Supplier UUID"
+// @Param id path string true "Supplier UUID" Format(uuid) example(f8c93d19-130e-46d3-86dd-7f84880ed83d)
 // @Success 200 {object} getSupplierResponse
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/suppliers/{id} [get]
 func (api *API) getSupplierByID(writer http.ResponseWriter, request *http.Request) {
 	supplierID, err := uuid.Parse(request.PathValue("id"))

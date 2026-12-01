@@ -8,19 +8,21 @@ import (
 )
 
 // @Summary Add an image to a product
-// @Description Uploads an image file and associates it with the specified product.
+// @Description Uploads a non-empty image of up to 10 MiB and associates it with the specified product.
 // @Tags Images
 // @Security BearerAuth
-// @Accept mpfd
-// @Param product_id formData string true "UUID of the product that will receive the image"
-// @Param image formData file true "Image file to upload"
+// @Accept octet-stream
+// @Param product_id query string true "UUID of the product that will receive the image" Format(uuid) example(f8c93d19-130e-46d3-86dd-7f84880ed83d)
+// @Param image formData file true "Raw image bytes"
 // @Success 201 "Image added"
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 413 {object} map[string]string
-// @Failure 415 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 409 {object} errorResponse
+// @Failure 413 {object} errorResponse
+// @Failure 415 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/images [post]
 func (api *API) addImage(writer http.ResponseWriter, request *http.Request) {
 	data, err := readImage(writer, request)
@@ -41,18 +43,20 @@ func (api *API) addImage(writer http.ResponseWriter, request *http.Request) {
 }
 
 // @Summary Replace an image
-// @Description Replaces the image data for the specified image UUID.
+// @Description Replaces the image data for the specified image UUID with a non-empty image of up to 10 MiB.
 // @Tags Images
 // @Security BearerAuth
-// @Accept mpfd
-// @Param id path string true "Image UUID"
-// @Param image formData file true "Replacement image file"
+// @Accept octet-stream
+// @Param id path string true "Image UUID" Format(uuid) example(f8c93d19-130e-46d3-86dd-7f84880ed83d)
+// @Param image body string true "Replacement image bytes" Format(binary)
 // @Success 204 "Image replaced"
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 413 {object} map[string]string
-// @Failure 415 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 413 {object} errorResponse
+// @Failure 415 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/images/{id} [put]
 func (api *API) updateImage(writer http.ResponseWriter, request *http.Request) {
 	imageID, err := uuid.Parse(request.PathValue("id"))
@@ -80,11 +84,13 @@ func (api *API) updateImage(writer http.ResponseWriter, request *http.Request) {
 // @Description Deletes the image and removes its association from any product.
 // @Tags Images
 // @Security BearerAuth
-// @Param id path string true "Image UUID"
+// @Param id path string true "Image UUID" Format(uuid) example(f8c93d19-130e-46d3-86dd-7f84880ed83d)
 // @Success 204 "Deleted"
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/images/{id} [delete]
 func (api *API) deleteImage(writer http.ResponseWriter, request *http.Request) {
 	imageID, err := uuid.Parse(request.PathValue("id"))
@@ -104,11 +110,13 @@ func (api *API) deleteImage(writer http.ResponseWriter, request *http.Request) {
 // @Tags Images
 // @Security BearerAuth
 // @Produce octet-stream
-// @Param id path string true "Image UUID"
+// @Param id path string true "Image UUID" Format(uuid) example(f8c93d19-130e-46d3-86dd-7f84880ed83d)
 // @Success 200 {file} file
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/images/{id} [get]
 func (api *API) getImageByID(writer http.ResponseWriter, request *http.Request) {
 	imageID, err := uuid.Parse(request.PathValue("id"))
@@ -129,11 +137,13 @@ func (api *API) getImageByID(writer http.ResponseWriter, request *http.Request) 
 // @Tags Images
 // @Security BearerAuth
 // @Produce octet-stream
-// @Param id path string true "Product UUID"
+// @Param id path string true "Product UUID" Format(uuid) example(f8c93d19-130e-46d3-86dd-7f84880ed83d)
 // @Success 200 {file} file
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/products/{id}/image [get]
 func (api *API) getImageByProductID(writer http.ResponseWriter, request *http.Request) {
 	productID, err := uuid.Parse(request.PathValue("id"))

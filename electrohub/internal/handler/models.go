@@ -35,14 +35,34 @@ type changePasswordResponse struct {
 	Message string `json:"message" example:"password changed successfully"`
 }
 
+type registerResponse struct {
+	UserID      string `json:"user_id" example:"f8c93d19-130e-46d3-86dd-7f84880ed83d"`
+	Message     string `json:"message" example:"user registered successfully"`
+	AccessToken string `json:"access_token" example:"eyJhbGciOi..."`
+	TokenType   string `json:"token_type" example:"Bearer"`
+}
+
+type loginResponse struct {
+	AccessToken string `json:"access_token" example:"eyJhbGciOi..."`
+	TokenType   string `json:"token_type" example:"Bearer"`
+}
+
+type resetPasswordResponse struct {
+	Message string `json:"message" example:"password reset successfully"`
+}
+
+type errorResponse struct {
+	Error string `json:"error" example:"invalid request"`
+}
+
 // ======================================================================================================
 // Addresses
 // ======================================================================================================
 
 type addressRequest struct {
-	Country string `json:"country" binding:"required" example:"Россия"`
-	City    string `json:"city" binding:"required" example:"Москва"`
-	Street  string `json:"street" binding:"required" example:"ул. Тверская, д. 1"`
+	Country string `json:"country" binding:"required" maxLength:"100" example:"Россия"`
+	City    string `json:"city" binding:"required" maxLength:"100" example:"Москва"`
+	Street  string `json:"street" binding:"required" maxLength:"255" example:"ул. Тверская, д. 1"`
 }
 
 type addressResponse struct {
@@ -57,10 +77,10 @@ type addressResponse struct {
 // ======================================================================================================
 
 type createClientRequest struct {
-	Name     string         `json:"name" binding:"required" example:"Александр"`
-	Surname  string         `json:"surname" binding:"required" example:"Иванов"`
+	Name     string         `json:"name" binding:"required" maxLength:"100" example:"Александр"`
+	Surname  string         `json:"surname" binding:"required" maxLength:"100" example:"Иванов"`
 	Birthday time.Time      `json:"birthday" binding:"required" example:"1990-05-20T00:00:00Z"`
-	Gender   string         `json:"gender" binding:"required" enums:"male,female,helicopter,other" example:"other"`
+	Gender   string         `json:"gender" binding:"required" enums:"male,female,other" example:"other"`
 	Address  addressRequest `json:"address" binding:"required"`
 }
 
@@ -87,10 +107,10 @@ type updateClientaddressRequest struct {
 // ======================================================================================================
 
 type createProductRequest struct {
-	Name           string    `json:"name" binding:"required" example:"Электрический чайник"`
-	Category       string    `json:"category" binding:"required" example:"Бытовая техника"`
-	Price          float64   `json:"price" binding:"required" example:"49.99"`
-	AvailableStock uint      `json:"available_stock" example:"12"`
+	Name           string    `json:"name" binding:"required" maxLength:"255" example:"Электрический чайник"`
+	Category       string    `json:"category" binding:"required" maxLength:"100" example:"Бытовая техника"`
+	Price          float64   `json:"price" binding:"required" minimum:"0" maximum:"9999999999.99" example:"49.99"`
+	AvailableStock uint      `json:"available_stock" minimum:"0" maximum:"2147483647" example:"12"`
 	SupplierID     uuid.UUID `json:"supplier_id" binding:"required" format:"uuid" example:"f8c93d19-130e-46d3-86dd-7f84880ed83d"`
 	ImageID        uuid.UUID `json:"image_id" format:"uuid" example:"00000000-0000-0000-0000-000000000000"`
 }
@@ -101,7 +121,7 @@ type getProductResponse struct {
 	Category       string     `json:"category" example:"Бытовая техника"`
 	Price          float64    `json:"price" example:"49.99"`
 	AvailableStock uint       `json:"available_stock" example:"12"`
-	LastUpdateDate *time.Time `json:"last_update_date"`
+	LastUpdateDate *time.Time `json:"last_update_date" example:"2025-01-01T12:00:00Z"`
 	SupplierID     uuid.UUID  `json:"supplier_id" format:"uuid" example:"f8c93d19-130e-46d3-86dd-7f84880ed83d"`
 	ImageID        uuid.UUID  `json:"image_id" format:"uuid" example:"00000000-0000-0000-0000-000000000000"`
 }
@@ -111,7 +131,7 @@ type getProductsResponse struct {
 }
 
 type decreaseProductStockRequest struct {
-	Amount uint `json:"amount" binding:"required" example:"2"`
+	Amount uint `json:"amount" binding:"required" minimum:"1" maximum:"2147483647" example:"2"`
 }
 
 // ======================================================================================================
@@ -119,8 +139,8 @@ type decreaseProductStockRequest struct {
 // ======================================================================================================
 
 type createSupplierRequest struct {
-	Name        string         `json:"name" binding:"required" example:"ООО «ТехноСнаб»"`
-	PhoneNumber string         `json:"phone_number" binding:"required" example:"+7-495-123-45-67"`
+	Name        string         `json:"name" binding:"required" maxLength:"255" example:"ООО «ТехноСнаб»"`
+	PhoneNumber string         `json:"phone_number" binding:"required" maxLength:"20" example:"+7-495-123-45-67"`
 	Address     addressRequest `json:"address" binding:"required"`
 }
 

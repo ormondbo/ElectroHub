@@ -14,9 +14,11 @@ import (
 // @Produce json
 // @Param product body createProductRequest true "Product data"
 // @Success 201 {object} getProductResponse
-// @Failure 400 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 409 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/products [post]
 func (api *API) createProduct(writer http.ResponseWriter, request *http.Request) {
 	var req createProductRequest
@@ -41,11 +43,13 @@ func (api *API) createProduct(writer http.ResponseWriter, request *http.Request)
 // @Tags Products
 // @Security BearerAuth
 // @Produce json
-// @Param id path string true "Product UUID"
+// @Param id path string true "Product UUID" Format(uuid) example(f8c93d19-130e-46d3-86dd-7f84880ed83d)
 // @Success 200 {object} getProductResponse
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/products/{id} [get]
 func (api *API) getProductByID(writer http.ResponseWriter, request *http.Request) {
 	productID, err := uuid.Parse(request.PathValue("id"))
@@ -67,7 +71,9 @@ func (api *API) getProductByID(writer http.ResponseWriter, request *http.Request
 // @Security BearerAuth
 // @Produce json
 // @Success 200 {object} getProductsResponse
-// @Failure 500 {object} map[string]string
+// @Failure 401 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/products [get]
 func (api *API) getAvailableProducts(writer http.ResponseWriter, request *http.Request) {
 	products, err := api.product.GetAvailableProducts(request.Context())
@@ -83,13 +89,15 @@ func (api *API) getAvailableProducts(writer http.ResponseWriter, request *http.R
 // @Tags Products
 // @Security BearerAuth
 // @Accept json
-// @Param id path string true "Product UUID"
+// @Param id path string true "Product UUID" Format(uuid) example(f8c93d19-130e-46d3-86dd-7f84880ed83d)
 // @Param amount body decreaseProductStockRequest true "Quantity to decrease"
 // @Success 204 "Stock decreased"
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 409 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/products/{id}/stock [patch]
 func (api *API) decreaseProductStock(writer http.ResponseWriter, request *http.Request) {
 	productID, err := uuid.Parse(request.PathValue("id"))
@@ -122,12 +130,14 @@ func (api *API) decreaseProductStock(writer http.ResponseWriter, request *http.R
 // @Description Deletes the product identified by its UUID.
 // @Tags Products
 // @Security BearerAuth
-// @Param id path string true "Product UUID"
+// @Param id path string true "Product UUID" Format(uuid) example(f8c93d19-130e-46d3-86dd-7f84880ed83d)
 // @Success 204 "Deleted"
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 409 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /api/v1/products/{id} [delete]
 func (api *API) deleteProduct(writer http.ResponseWriter, request *http.Request) {
 	productID, err := uuid.Parse(request.PathValue("id"))

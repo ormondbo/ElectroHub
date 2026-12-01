@@ -10,14 +10,16 @@ import (
 )
 
 // @Summary Register a user
+// @Description Creates an account and returns the user ID and access token.
 // @Tags Authentication
 // @Accept json
 // @Produce json
 // @Param user body registerRequest true "User registration data"
-// @Success 201 {object} map[string]string
-// @Failure 400 {object} map[string]string
-// @Failure 409 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Success 201 {object} registerResponse
+// @Failure 400 {object} errorResponse
+// @Failure 409 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /auth/register [post]
 func (api *API) register(writer http.ResponseWriter, request *http.Request) {
 	var body registerRequest
@@ -41,14 +43,16 @@ func (api *API) register(writer http.ResponseWriter, request *http.Request) {
 }
 
 // @Summary Authenticate a user
+// @Description Authenticates a user and returns a bearer access token.
 // @Tags Authentication
 // @Accept json
 // @Produce json
 // @Param credentials body authRequest true "User credentials"
-// @Success 200 {object} map[string]string
-// @Failure 400 {object} map[string]string
-// @Failure 401 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Success 200 {object} loginResponse
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /auth/authenticate [post]
 func (api *API) authenticate(writer http.ResponseWriter, request *http.Request) {
 	var body authRequest
@@ -67,15 +71,17 @@ func (api *API) authenticate(writer http.ResponseWriter, request *http.Request) 
 	writeJSON(writer, http.StatusOK, response)
 }
 
-// @Summary Recover a user password
+// @Summary Reset a user's password
+// @Description Resets the password for the account identified by its email address.
 // @Tags Authentication
 // @Accept json
 // @Produce json
 // @Param account body resetRequest true "Account email"
-// @Success 200 {object} map[string]string
-// @Failure 400 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
+// @Success 200 {object} resetPasswordResponse
+// @Failure 400 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /auth/reset-password [post]
 func (api *API) resetPassword(writer http.ResponseWriter, request *http.Request) {
 	var body resetRequest
@@ -101,11 +107,11 @@ func (api *API) resetPassword(writer http.ResponseWriter, request *http.Request)
 // @Security BearerAuth
 // @Param request body changePasswordRequest true "Current and new passwords"
 // @Success 200 {object} changePasswordResponse
-// @Failure 400 {object} map[string]string
-// @Failure 401 {object} map[string]string
-// @Failure 404 {object} map[string]string
-// @Failure 500 {object} map[string]string
-// @Failure 503 {object} map[string]string
+// @Failure 400 {object} errorResponse
+// @Failure 401 {object} errorResponse
+// @Failure 404 {object} errorResponse
+// @Failure 500 {object} errorResponse
+// @Failure 503 {object} errorResponse
 // @Router /auth/change-password [put]
 func (api *API) changePassword(writer http.ResponseWriter, request *http.Request) {
 	var body changePasswordRequest

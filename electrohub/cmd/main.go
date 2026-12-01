@@ -6,26 +6,26 @@ import (
 	"go.uber.org/fx"
 )
 
-//ПЕРЕПИСАТЬ! Старая версия
-
-// @title Store API
+// @title Electrohub API
 // @version 1.0
-// @description REST API for managing clients, products, suppliers, and product images.
+// @description REST API for authentication and managing clients, products, suppliers, and product images.
 // @BasePath /
 // @securityDefinitions.apikey BearerAuth
 // @in header
 // @name Authorization
 // @description Send the JWT access token with the Bearer authorization scheme.
 // @tag.name Authentication
-// @tag.description Registration, login, password changes, and recovery.
+// @tag.description User registration, login, password reset, and password changes.
 // @tag.name Clients
-// @tag.description Operations for managing store clients.
+// @tag.description Create, search, update addresses, and delete store clients.
 // @tag.name Products
-// @tag.description Operations for managing products and stock.
+// @tag.description Create, retrieve, and delete products, and manage product stock.
 // @tag.name Suppliers
-// @tag.description Operations for managing suppliers.
+// @tag.description Create, retrieve, update addresses, and delete suppliers.
 // @tag.name Images
-// @tag.description Operations for uploading and retrieving product images.
+// @tag.description Upload, replace, delete, and retrieve images by image ID or product ID.
+// @tag.name Health
+// @tag.description Check whether the API process is responding.
 func main() {
 	fx.New(di.Module).Run()
 }

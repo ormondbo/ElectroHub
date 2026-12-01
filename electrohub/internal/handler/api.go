@@ -56,16 +56,20 @@ func (api *API) ServeHTTP(writer http.ResponseWriter, request *http.Request) {
 	api.mux.ServeHTTP(writer, request)
 }
 
+// @Summary Check API health
+// @Description Returns HTTP 200 when the API process is responding.
+// @Tags Health
+// @Success 200 "API is responding"
+// @Router /health/ [get]
 func HealthCheck(writer http.ResponseWriter, request *http.Request) {
 	writer.WriteHeader(http.StatusOK)
 }
 
-// Поправить
 func (api *API) routes() {
 	api.mux.HandleFunc("GET /health/", HealthCheck)
 
 	api.mux.Handle("GET /swagger/", swagger.ServeSwaggerUI())
-	api.mux.HandleFunc("POST /swagger/doc.json", swagger.ServeSwaggerSpec)
+	api.mux.HandleFunc("GET /swagger/doc.json", swagger.ServeSwaggerSpec)
 
 	api.mux.Handle("/api/v1/", api.authMiddleware(api.protectedMux))
 	api.mux.Handle("PUT /auth/change-password", api.authMiddleware(api.protectedMux))

@@ -4,12 +4,15 @@ definitions:
     properties:
       city:
         example: Москва
+        maxLength: 100
         type: string
       country:
         example: Россия
+        maxLength: 100
         type: string
       street:
         example: ул. Тверская, д. 1
+        maxLength: 255
         type: string
     required:
     - city
@@ -73,15 +76,16 @@ definitions:
         enum:
         - male
         - female
-        - helicopter
         - other
         example: other
         type: string
       name:
         example: Александр
+        maxLength: 100
         type: string
       surname:
         example: Иванов
+        maxLength: 100
         type: string
     required:
     - address
@@ -94,9 +98,12 @@ definitions:
     properties:
       available_stock:
         example: 12
+        maximum: 2147483647
+        minimum: 0
         type: integer
       category:
         example: Бытовая техника
+        maxLength: 100
         type: string
       image_id:
         example: 00000000-0000-0000-0000-000000000000
@@ -104,9 +111,12 @@ definitions:
         type: string
       name:
         example: Электрический чайник
+        maxLength: 255
         type: string
       price:
         example: 49.99
+        maximum: 9.99999999999e+09
+        minimum: 0
         type: number
       supplier_id:
         example: f8c93d19-130e-46d3-86dd-7f84880ed83d
@@ -124,9 +134,11 @@ definitions:
         $ref: '#/definitions/handler.addressRequest'
       name:
         example: ООО «ТехноСнаб»
+        maxLength: 255
         type: string
       phone_number:
         example: +7-495-123-45-67
+        maxLength: 20
         type: string
     required:
     - address
@@ -137,9 +149,17 @@ definitions:
     properties:
       amount:
         example: 2
+        maximum: 2147483647
+        minimum: 1
         type: integer
     required:
     - amount
+    type: object
+  handler.errorResponse:
+    properties:
+      error:
+        example: invalid request
+        type: string
     type: object
   handler.getClientResponse:
     properties:
@@ -187,6 +207,7 @@ definitions:
         format: uuid
         type: string
       last_update_date:
+        example: "2025-01-01T12:00:00Z"
         type: string
       name:
         example: Электрический чайник
@@ -220,6 +241,22 @@ definitions:
         example: +7-495-123-45-67
         type: string
     type: object
+  handler.getSuppliersResponse:
+    properties:
+      suppliers:
+        items:
+          $ref: '#/definitions/handler.getSupplierResponse'
+        type: array
+    type: object
+  handler.loginResponse:
+    properties:
+      access_token:
+        example: eyJhbGciOi...
+        type: string
+      token_type:
+        example: Bearer
+        type: string
+    type: object
   handler.registerRequest:
     properties:
       email:
@@ -244,6 +281,27 @@ definitions:
     - last_name
     - password
     - phone
+    type: object
+  handler.registerResponse:
+    properties:
+      access_token:
+        example: eyJhbGciOi...
+        type: string
+      message:
+        example: user registered successfully
+        type: string
+      token_type:
+        example: Bearer
+        type: string
+      user_id:
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        type: string
+    type: object
+  handler.resetPasswordResponse:
+    properties:
+      message:
+        example: password reset successfully
+        type: string
     type: object
   handler.resetRequest:
     properties:
@@ -270,8 +328,9 @@ definitions:
     type: object
 info:
   contact: {}
-  description: REST API for managing clients, products, suppliers, and product images.
-  title: Store API
+  description: REST API for authentication and managing clients, products, suppliers,
+    and product images.
+  title: Electrohub API
   version: "1.0"
 paths:
   /api/v1/clients:
@@ -279,19 +338,27 @@ paths:
       description: Returns all clients with optional pagination, or searches by both
         name and surname.
       parameters:
-      - description: Maximum number of clients to return
+      - description: Maximum number of clients to return; 0 means no limit
+        example: 20
         in: query
+        maximum: 2147483647
+        minimum: 0
         name: limit
         type: integer
       - description: Number of clients to skip before returning results
+        example: 0
         in: query
+        maximum: 2147483647
+        minimum: 0
         name: offset
         type: integer
       - description: Client first name; requires surname
+        example: Александр
         in: query
         name: name
         type: string
       - description: Client surname; requires name
+        example: Иванов
         in: query
         name: surname
         type: string
@@ -305,15 +372,19 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: List clients or search by name and surname
@@ -341,15 +412,19 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Create a client
@@ -360,6 +435,8 @@ paths:
       description: Deletes the client identified by its UUID.
       parameters:
       - description: Client UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
@@ -370,21 +447,23 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Delete a client
@@ -397,6 +476,8 @@ paths:
       description: Replaces the address associated with the specified client.
       parameters:
       - description: Client UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
@@ -413,21 +494,23 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Change a client's address
@@ -436,15 +519,18 @@ paths:
   /api/v1/images:
     post:
       consumes:
-      - multipart/form-data
-      description: Uploads an image file and associates it with the specified product.
+      - application/octet-stream
+      description: Uploads a non-empty image of up to 10 MiB and associates it with
+        the specified product.
       parameters:
       - description: UUID of the product that will receive the image
-        in: formData
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
+        in: query
         name: product_id
         required: true
         type: string
-      - description: Image file to upload
+      - description: Raw image bytes
         in: formData
         name: image
         required: true
@@ -455,39 +541,35 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "409":
           description: Conflict
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "413":
           description: Request Entity Too Large
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "415":
           description: Unsupported Media Type
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Add an image to a product
@@ -498,6 +580,8 @@ paths:
       description: Deletes the image and removes its association from any product.
       parameters:
       - description: Image UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
@@ -508,21 +592,23 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Delete an image
@@ -532,6 +618,8 @@ paths:
       description: Returns the image identified by its UUID as binary data.
       parameters:
       - description: Image UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
@@ -546,21 +634,23 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Download an image by ID
@@ -568,52 +658,55 @@ paths:
       - Images
     put:
       consumes:
-      - multipart/form-data
-      description: Replaces the image data for the specified image UUID.
+      - application/octet-stream
+      description: Replaces the image data for the specified image UUID with a non-empty
+        image of up to 10 MiB.
       parameters:
       - description: Image UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
         type: string
-      - description: Replacement image file
-        in: formData
+      - description: Replacement image bytes
+        format: binary
+        in: body
         name: image
         required: true
-        type: file
+        schema:
+          type: string
       responses:
         "204":
           description: Image replaced
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "413":
           description: Request Entity Too Large
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "415":
           description: Unsupported Media Type
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Replace an image
@@ -629,12 +722,18 @@ paths:
           description: OK
           schema:
             $ref: '#/definitions/handler.getProductsResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: List products with available stock
@@ -661,21 +760,23 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "409":
           description: Conflict
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Create a product
@@ -686,6 +787,8 @@ paths:
       description: Deletes the product identified by its UUID.
       parameters:
       - description: Product UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
@@ -696,27 +799,27 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "409":
           description: Conflict
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Delete a product
@@ -726,6 +829,8 @@ paths:
       description: Returns the product identified by its UUID.
       parameters:
       - description: Product UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
@@ -740,21 +845,23 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Get a product by ID
@@ -766,6 +873,8 @@ paths:
         data.
       parameters:
       - description: Product UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
@@ -780,21 +889,23 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Download a product image
@@ -808,6 +919,8 @@ paths:
         is available.
       parameters:
       - description: Product UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
@@ -824,27 +937,27 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "409":
           description: Conflict
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Decrease product stock
@@ -860,13 +973,19 @@ paths:
         "200":
           description: OK
           schema:
-            $ref: '#/definitions/handler.getSupplierResponse'
+            $ref: '#/definitions/handler.getSuppliersResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: List suppliers
@@ -894,21 +1013,23 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "409":
           description: Conflict
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Create a supplier
@@ -919,6 +1040,8 @@ paths:
       description: Deletes the supplier identified by its UUID.
       parameters:
       - description: Supplier UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
@@ -929,27 +1052,27 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "409":
           description: Conflict
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Delete a supplier
@@ -959,6 +1082,8 @@ paths:
       description: Returns the supplier identified by its UUID.
       parameters:
       - description: Supplier UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
@@ -973,21 +1098,23 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Get a supplier by ID
@@ -1000,6 +1127,8 @@ paths:
       description: Replaces the address associated with the specified supplier.
       parameters:
       - description: Supplier UUID
+        example: f8c93d19-130e-46d3-86dd-7f84880ed83d
+        format: uuid
         in: path
         name: id
         required: true
@@ -1016,30 +1145,33 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Change a supplier's address
       tags:
       - Suppliers
-  /auth:
+  /auth/authenticate:
     post:
       consumes:
       - application/json
+      description: Authenticates a user and returns a bearer access token.
       parameters:
       - description: User credentials
         in: body
@@ -1053,27 +1185,23 @@ paths:
         "200":
           description: OK
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.loginResponse'
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "401":
           description: Unauthorized
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       summary: Authenticate a user
       tags:
       - Authentication
@@ -1100,42 +1228,33 @@ paths:
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "401":
           description: Unauthorized
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "503":
           description: Service Unavailable
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
       security:
       - BearerAuth: []
       summary: Change the authenticated user's password
       tags:
       - Authentication
-  /register:
+  /auth/register:
     post:
       consumes:
       - application/json
+      description: Creates an account and returns the user ID and access token.
       parameters:
       - description: User registration data
         in: body
@@ -1149,34 +1268,31 @@ paths:
         "201":
           description: Created
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.registerResponse'
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "409":
           description: Conflict
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
       summary: Register a user
       tags:
       - Authentication
-  /reset:
+  /auth/reset-password:
     post:
       consumes:
       - application/json
+      description: Resets the password for the account identified by its email address.
       parameters:
       - description: Account email
         in: body
@@ -1190,30 +1306,35 @@ paths:
         "200":
           description: OK
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.resetPasswordResponse'
         "400":
           description: Bad Request
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "404":
           description: Not Found
           schema:
-            additionalProperties:
-              type: string
-            type: object
+            $ref: '#/definitions/handler.errorResponse'
         "500":
           description: Internal Server Error
           schema:
-            additionalProperties:
-              type: string
-            type: object
-      summary: Recover a user password
+            $ref: '#/definitions/handler.errorResponse'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/handler.errorResponse'
+      summary: Reset a user's password
       tags:
       - Authentication
+  /health/:
+    get:
+      description: Returns HTTP 200 when the API process is responding.
+      responses:
+        "200":
+          description: API is responding
+      summary: Check API health
+      tags:
+      - Health
 securityDefinitions:
   BearerAuth:
     description: Send the JWT access token with the Bearer authorization scheme.

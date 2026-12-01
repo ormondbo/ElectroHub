@@ -4,8 +4,8 @@ import (
 	_ "electrohub/internal/docs"
 	"net/http"
 
-	httpSwagger "github.com/swaggo/http-swagger"
-	"github.com/swaggo/swag"
+	httpSwagger "github.com/swaggo/http-swagger/v2"
+	"github.com/swaggo/swag/v2"
 )
 
 func ServeSwaggerUI() http.Handler {
